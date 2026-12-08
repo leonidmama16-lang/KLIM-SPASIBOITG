@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спасибо тебе, Клим!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-light: #fde68a;
+            --gold-main: #f59e0b;
+            --gold-deep: #b45309;
+            --bg-dark: #090d16;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 45%, #070b14 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-serif-display {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* Градиентное золотое сияние для имени КЛИМ */
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fffbeb 0%, #fcd34d 35%, #f59e0b 70%, #fef08a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 35px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Эффект матового стекла (Glassmorphism) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.18);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(251, 191, 36, 0.45);
+            box-shadow: 0 18px 45px rgba(245, 158, 11, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* Золотая кнопка с переливом */
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gold::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 40%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transform: rotate(25deg);
+            transition: left 0.65s ease;
+        }
+
+        .btn-gold:hover::after {
+            left: 130%;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(245, 158, 11, 0.5);
+        }
+
+        .btn-gold:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Плавное появление при прокрутке */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Декоративные световые пятна на фоне */
+        .ambient-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Полноэкранный Canvas для фоновых частиц и салюта */
+        #sparkle-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Фоновые световые акценты -->
+    <div class="ambient-glow w-96 h-96 bg-amber-500/15 -top-20 left-1/2 -translate-x-1/2"></div>
+    <div class="ambient-glow w-80 h-80 bg-orange-600/10 top-1/2 -left-24"></div>
+    <div class="ambient-glow w-96 h-96 bg-amber-400/10 bottom-10 -right-24"></div>
+
+    <!-- Canvas для парящих золотых искорок и салюта благодарности -->
+    <canvas id="sparkle-canvas"></canvas>
+
+    <!-- Основной контент страницы -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 space-y-16 sm:space-y-24">
+
+        <!-- 1. ГЛАВНЫЙ ЭКРАН (HERO) -->
+        <header class="text-center space-y-6 pt-4 sm:pt-8 reveal visible">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-medium tracking-wider uppercase">
+                <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+                <span>От всего сердца и с глубоким уважением</span>
+            </div>
+
+            <div class="space-y-2">
+                <p class="font-serif-display italic text-2xl sm:text-3xl text-amber-200/90">
+                    Спасибо тебе,
+                </p>
+                <h1 class="font-serif-display font-bold text-6xl sm:text-8xl md:text-9xl tracking-widest gold-gradient-text uppercase leading-none py-1">
+                    КЛИМ
+                </h1>
+            </div>
+
+            <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-lg md:text-xl font-light leading-relaxed">
+                За твоё доброе сердце, надёжность, готовность прийти на помощь и ту светлую энергию, которой ты щедро делишься с окружающими.
+            </p>
+
+            <!-- Интерактивная кнопка салюта и счётчик лучей благодарности -->
+            <div class="pt-4 flex flex-col items-center gap-4">
+                <button id="btn-thank" class="btn-gold px-8 py-4 rounded-2xl text-white font-semibold text-base sm:text-lg tracking-wide flex items-center gap-3 cursor-pointer">
+                    <svg class="w-6 h-6 text-amber-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                    </svg>
+                    <span>Отправить лучи благодарности Климу</span>
+                </button>
+
+                <div class="flex items-center gap-2 text-sm text-amber-200/80 bg-slate-900/60 px-4 py-1.5 rounded-full border border-amber-500/20">
+                    <span>Тёплых лучей отправлено:</span>
+                    <span id="thank-counter" class="font-bold text-amber-400 text-base">108</span>
+                    <span>✨</span>
+                </div>
+
+                <!-- Блок с появляющимся случайным душевным пожеланием -->
+                <div id="wish-toast" class="min-h-[3.2rem] max-w-xl mx-auto flex items-center justify-center px-5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-amber-100 text-sm sm:text-base italic opacity-0 transition-all duration-300 transform scale-95">
+                    «Пусть всё добро, которое ты даришь людям, возвращается к тебе сторицей!»
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. ТЁПЛОЕ ВСТУПИТЕЛЬНОЕ ПИСЬМО -->
+        <section class="reveal">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 md:p-12 relative overflow-hidden">
+                <!-- Декоративная кавычка -->
+                <div class="font-serif-display text-8xl text-amber-400/15 absolute -top-2 left-6 select-none pointer-events-none">«</div>
+
+                <div class="relative z-10 max-w-3xl mx-auto space-y-5 text-slate-200 text-base sm:text-lg leading-relaxed">
+                    <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold text-amber-300">
+                        Дорогой Клим!
+                    </h2>
+                    <p>
+                        В суете дней мы не всегда успеваем остановиться и сказать самые важные слова людям, которые делают нашу жизнь лучше, спокойнее и светлее. Эта страница создана специально для того, чтобы от души поблагодарить тебя.
+                    </p>
+                    <p>
+                        Ты — человек редкой душевной щедрости и внутренней силы. Рядом с тобой чувствуется уверенность: ты умеешь выслушать без лишних слов, поддержать в непростую минуту, подсказать верное решение и зарядить оптимизмом даже тогда, когда кажется, что сил совсем не осталось.
+                    </p>
+                    <p class="text-amber-200/95 font-medium">
+                        Спасибо тебе за то, что ты есть, за твоё неравнодушие, искренность и каждый вклад, который ты вносишь в общее дело и в жизнь тех, кто рядом!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. КАРТОЧКИ С ПРИЧИНАМИ СКАЗАТЬ «СПАСИБО» -->
+        <section class="space-y-8 reveal">
+            <div class="text-center space-y-2">
+                <h2 class="font-serif-display text-3xl sm:text-5xl font-bold text-white">
+                    За что мы ценим <span class="text-amber-400">Клима</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+                    Четыре главные причины, по которым рядом с тобой всегда тепло и надёжно
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                <!-- Карточка 1 -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif-display text-2xl font-semibold text-amber-200">
+                        За надёжное плечо и поддержку
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        В любой ситуации ты остаёшься опорой. Твоё спокойствие и готовность подставить плечо в нужный момент бесценны.
+                    </p>
+                </div>
+
+                <!-- Карточка 2 -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif-display text-2xl font-semibold text-amber-200">
+                        За мудрые советы и ясность ума
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Ты умеешь увидеть суть там, где другие видят тупик, и всегда находишь точные, взвешенные и добрые слова.
+                    </p>
+                </div>
+
+                <!-- Карточка 3 -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif-display text-2xl font-semibold text-amber-200">
+                        За искренность, тепло и доброту
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Твоя открытость, чувство юмора и умение радоваться успехам других создают вокруг особую атмосферу доверия.
+                    </p>
+                </div>
+
+                <!-- Карточка 4 -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif-display text-2xl font-semibold text-amber-200">
+                        За слово, которое всегда держишь
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Если Клим пообещал — значит, всё будет сделано на высшем уровне. На тебя можно положиться на все сто процентов.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. СТЕНА ТЁПЛЫХ ЗАПИСОК И ФОРМА ДОБАВЛЕНИЯ БЛАГОДАРНОСТИ -->
+        <section class="space-y-8 reveal">
+            <div class="text-center space-y-2">
+                <h2 class="font-serif-display text-3xl sm:text-5xl font-bold text-white">
+                    Книга тёплых слов для <span class="text-amber-400">Клима</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+                    Оставьте свою личную записку или пожелание — оно сразу появится на странице
+                </p>
+            </div>
+
+            <!-- Форма добавления новой записки -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto">
+                <form id="note-form" class="space-y-4">
+                    <div>
+                        <label for="author-input" class="block text-xs uppercase tracking-wider text-amber-300/90 font-semibold mb-1.5">
+                            Ваше имя или подпись
+                        </label>
+                        <input
+                            type="text"
+                            id="author-input"
+                            placeholder="Например: Твой друг, коллеги, семья..."
+                            maxlength="50"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-amber-500/25 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition"
+                            required
+                        >
+                    </div>
+                    <div>
+                        <label for="message-input" class="block text-xs uppercase tracking-wider text-amber-300/90 font-semibold mb-1.5">
+                            Слова благодарности для Клима
+                        </label>
+                        <textarea
+                            id="message-input"
+                            rows="3"
+                            placeholder="Напишите несколько тёплых слов для Клима..."
+                            maxlength="320"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-amber-500/25 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition resize-none"
+                            required
+                        ></textarea>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                        <span id="form-feedback" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300">
+                            ✨ Ваша благодарность добавлена на стену!
+                        </span>
+                        <button type="submit" class="btn-gold px-6 py-3 rounded-xl text-white font-semibold text-sm sm:text-base cursor-pointer self-end sm:self-auto">
+                            Добавить записку
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Лента карточек с записками -->
+            <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Записка 1 -->
+                <article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+                    <p class="text-slate-200 text-sm sm:text-base italic leading-relaxed">
+                        «Клим, огромное спасибо за твою отзывчивость и умение поддержать в самый ответственный момент. С тобой любое дело по плечу!»
+                    </p>
+                    <div class="flex items-center justify-between pt-3 border-t border-amber-500/15 text-xs">
+                        <span class="font-semibold text-amber-300">— От всего сердца</span>
+                        <span class="text-slate-500">С благодарностью</span>
+                    </div>
+                </article>
+
+                <!-- Записка 2 -->
+                <article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+                    <p class="text-slate-200 text-sm sm:text-base italic leading-relaxed">
+                        «Спасибо за твой позитив, мудрость и готовность всегда прийти на выручку. Пусть в твоей жизни будет как можно больше поводов для радости!»
+                    </p>
+                    <div class="flex items-center justify-between pt-3 border-t border-amber-500/15 text-xs">
+                        <span class="font-semibold text-amber-300">— С глубоким уважением</span>
+                        <span class="text-slate-500">Тёплые слова</span>
+                    </div>
+                </article>
+
+                <!-- Записка 3 -->
+                <article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+                    <p class="text-slate-200 text-sm sm:text-base italic leading-relaxed">
+                        «Клим, ты человек с большой буквы! Благодарим за твою надёжность, честность и светлую энергию, которой ты делишься каждый день.»
+                    </p>
+                    <div class="flex items-center justify-between pt-3 border-t border-amber-500/15 text-xs">
+                        <span class="font-semibold text-amber-300">— Благодарные люди</span>
+                        <span class="text-slate-500">От души</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ПОДВАЛ СТРАНИЦЫ -->
+        <footer class="text-center pt-8 pb-6 border-t border-amber-500/15 space-y-2 reveal">
+            <p class="font-serif-display italic text-2xl text-amber-300">
+                Счастья, здоровья и больших побед тебе, Клим!
+            </p>
+            <p class="text-xs text-slate-500">
+                Создано с искренней признательностью и теплом ✨
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. CANVAS-АНИМАЦИЯ: ФОНОВЫЕ ПАРЯЩИЕ ИСКОРКИ + САЛЮТ ПРИ НАЖАТИИ КНОПКИ
+        // =========================================================================
+        const canvas = document.getElementById('sparkle-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const ambientParticles = [];
+        const burstParticles = [];
+        const goldPalette = ['#fef08a', '#fde047', '#f59e0b', '#fbbf24', '#ffffff', '#fb923c'];
+
+        // Фоновые мягкие световые частицы
+        for (let i = 0; i < 45; i++) {
+            ambientParticles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: 1 + Math.random() * 2.2,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: -0.2 - Math.random() * 0.45,
+                alpha: 0.2 + Math.random() * 0.5,
+                color: goldPalette[Math.floor(Math.random() * goldPalette.length)]
+            });
+        }
+
+        // Создание салюта из золотых искорок в точке (x, y)
+        function createFireworkBurst(x, y, count = 65) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+                const speed = 2.5 + Math.random() * 6.5;
+                burstParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    r: 1.8 + Math.random() * 2.8,
+                    alpha: 1,
+                    decay: 0.014 + Math.random() * 0.015,
+                    gravity: 0.09,
+                    color: goldPalette[Math.floor(Math.random() * goldPalette.length)]
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Отрисовка фоновых искорок
+            for (const p of ambientParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.y < -10) {
+                    p.y = height + 10;
+                    p.x = Math.random() * width;
+                }
+                if (p.x < -10) p.x = width + 10;
+                if (p.x > width + 10) p.x = -10;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Отрисовка частиц салюта
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                const b = burstParticles[i];
+                b.x += b.vx;
+                b.y += b.vy;
+                b.vy += b.gravity;
+                b.vx *= 0.97;
+                b.alpha -= b.decay;
+
+                if (b.alpha <= 0) {
+                    burstParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = b.alpha;
+                ctx.fillStyle = b.color;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = b.color;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // =========================================================================
+        // 2. ИНТЕРАКТИВНАЯ КНОПКА «ОТПРАВИТЬ ЛУЧИ БЛАГОДАРНОСТИ КЛИМУ»
+        // =========================================================================
+        const btnThank = document.getElementById('btn-thank');
+        const counterEl = document.getElementById('thank-counter');
+        const wishToast = document.getElementById('wish-toast');
+
+        const warmWishes = [
+            '«Клим, пусть каждый твой день будет наполнен теплом, удачей и благодарными улыбками!»',
+            '«Пусть всё добро, которое ты щедро даришь людям, возвращается к тебе сторицей!»',
+            '«Спасибо за твою надёжность и светлую душу, Клим! Желаем неиссякаемой энергии и вдохновения!»',
+            '«Пусть рядом всегда будут такие же верные, искренние и добрые люди, как ты сам, Клим!»',
+            '«Клим, пусть любые твои цели достигаются легко, а в доме всегда царят гармония и радость!»',
+            '«Твоя поддержка бесценна! Спасибо тебе за большое сердце и отзывчивость, Клим!»'
+        ];
+
+        let thankCount = parseInt(localStorage.getItem('klim_thank_count') || '108', 10);
+        counterEl.textContent = thankCount;
+        let lastWishIndex = -1;
+
+        btnThank.addEventListener('click', (e) => {
+            // Увеличиваем и сохраняем счётчик
+            thankCount++;
+            counterEl.textContent = thankCount;
+            localStorage.setItem('klim_thank_count', String(thankCount));
+
+            // Запускаем салют от кнопки и ещё два в верхней части экрана
+            const rect = btnThank.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+            createFireworkBurst(originX, originY, 75);
+
+            setTimeout(() => {
+                createFireworkBurst(width * 0.28, height * 0.25, 45);
+                createFireworkBurst(width * 0.72, height * 0.22, 45);
+            }, 180);
+
+            // Показываем случайное тёплое пожелание
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * warmWishes.length);
+            } while (idx === lastWishIndex && warmWishes.length > 1);
+            lastWishIndex = idx;
+
+            wishToast.textContent = warmWishes[idx];
+            wishToast.classList.remove('opacity-0', 'scale-95');
+            wishToast.classList.add('opacity-100', 'scale-100');
+        });
+
+        // =========================================================================
+        // 3. ДОБАВЛЕНИЕ СОБСТВЕННОЙ ЗАПИСКИ НА СТЕНУ БЛАГОДАРНОСТИ
+        // =========================================================================
+        const noteForm = document.getElementById('note-form');
+        const authorInput = document.getElementById('author-input');
+        const messageInput = document.getElementById('message-input');
+        const notesGrid = document.getElementById('notes-grid');
+        const formFeedback = document.getElementById('form-feedback');
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderCustomNote(author, message, prepend = true) {
+            const article = document.createElement('article');
+            article.className = 'glass-card rounded-2xl p-6 flex flex-col justify-between gap-4 border-amber-400/40';
+            article.innerHTML = `
+                <p class="text-slate-200 text-sm sm:text-base italic leading-relaxed">
+                    «${escapeHTML(message)}»
+                </p>
+                <div class="flex items-center justify-between pt-3 border-t border-amber-500/15 text-xs">
+                    <span class="font-semibold text-amber-300">— ${escapeHTML(author)}</span>
+                    <span class="text-amber-400/80">✨ Для Клима</span>
+                </div>
+            `;
+            if (prepend) {
+                notesGrid.prepend(article);
+            } else {
+                notesGrid.appendChild(article);
+            }
+        }
+
+        // Загружаем ранее сохранённые пользователем записки
+        try {
+            const savedNotes = JSON.parse(localStorage.getItem('klim_custom_notes') || '[]');
+            savedNotes.forEach(n => renderCustomNote(n.author, n.message, true));
+        } catch (e) {}
+
+        noteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const author = authorInput.value.trim();
+            const message = messageInput.value.trim();
+            if (!author || !message) return;
+
+            renderCustomNote(author, message, true);
+
+            // Сохраняем в localStorage
+            try {
+                const savedNotes = JSON.parse(localStorage.getItem('klim_custom_notes') || '[]');
+                savedNotes.push({ author, message });
+                localStorage.setItem('klim_custom_notes', JSON.stringify(savedNotes));
+            } catch (e) {}
+
+            // Салют при добавлении записки
+            const rect = noteForm.getBoundingClientRect();
+            createFireworkBurst(rect.left + rect.width / 2, rect.top + 40, 55);
+
+            authorInput.value = '';
+            messageInput.value = '';
+
+            formFeedback.classList.remove('opacity-0');
+            setTimeout(() => formFeedback.classList.add('opacity-0'), 3000);
+        });
+
+        // =========================================================================
+        // 4. ПЛАВНОЕ ПОЯВЛЕНИЕ БЛОКОВ ПРИ ПРОКРУТКЕ
+        // =========================================================================
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
